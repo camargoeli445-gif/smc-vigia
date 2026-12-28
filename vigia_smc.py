@@ -12,8 +12,9 @@ IS_MANUAL = os.environ.get("GITHUB_EVENT_NAME") == "workflow_dispatch"
 WATCHLIST = ["BTCUSDT", "ETHUSDT", "THETAUSDT", "RENDERUSDT", "SOLUSDT", "XRPUSDT"]
 
 # Umbrales de disparo de alerta
-MIN_SNIPER_SCORE = 68       # Solo alerta si el Sniper Score >= 68%
-MAX_DIST_TO_POI_PCT = 1.6   # Solo alerta si el precio está cerca (<= 1.6%) del POI o dentro de él
+MIN_SNIPER_SCORE = 68       # Radar detallado: alerta si Sniper Score >= 68%
+MAX_DIST_TO_POI_PCT = 1.6   # Radar detallado: precio cerca (<= 1.6%) del POI o dentro
+MIN_READY_SCORE = 76        # Disparo limpio "ES HORA DE ENTRAR": Score >= 76% + todo alineado
 
 
 # ==================== UTILIDADES DE FORMATO Y RED ====================
@@ -703,13 +704,90 @@ def evaluate_symbol(sym, btc_dir):
     if score < MIN_SNIPER_SCORE or (not in_poi and dist_pct > MAX_DIST_TO_POI_PCT):
         return None, src
 
+    ready_info = check_ready_to_enter(
+        sym=sym, side=side, p=p, entry=entry, poi=poi, in_poi=in_poi,
+        sl=sl, tp1=tp1, tp2=tp2, score=score, btc_dir=btc_dir,
+        m15=m15, m5=m5, k5=k5,
+    )
+
     return {
         "sym": sym, "side": side, "macro_bias": macro_bias, "src": src,
         "price": p, "score": score, "reasons": reasons[:4], "in_poi": in_poi, "dist_pct": dist_pct,
         "poi": poi, "entry": entry, "sl": sl, "tp1": tp1, "tp2": tp2, "rr2": rr2,
         "vp": vp, "eqh": m15["eqh"], "eql": m15["eql"], "of": m15["order_flow"],
         "rsi15": m15["rsi14"], "range_pos": m15["range_pos"], "btc_dir": btc_dir,
+        "ready_to_enter": ready_info["ready"],
+        "ready_sl_pct": ready_info["sl_pct"],
+        "ready_rr2": ready_info["live_rr2"],
+        "ready_tag": ready_info["tag"],
     }, src
+
+
+def check_ready_to_enter(sym, side, p, entry, poi, in_poi, sl, tp1, tp2, score, btc_dir, m15, m5, k5):
+    """Evalúa si TODOS los factores se alinean para disparar la alerta limpia de entrada."""
+    is_long = side == "LONG"
+    live_risk = (p - sl) if is_long else (sl - p)
+    live_reward2 = (tp2 - p) if is_long else (p - tp2)
+    sl_pct = (live_risk / p) * 100.0 if (p > 0 and live_risk > 0) else 0.0
+    live_rr2 = (live_reward2 / live_risk) if (live_risk > 0 and live_reward2 > 0) else 0.0
+
+    fail = {"ready": False, "sl_pct": sl_pct, "live_rr2": live_rr2, "tag": ""}
+
+    # 1. Score alto y BTC estrictamente a favor
+    btc_ok = (sym == "BTCUSDT") or (btc_dir == ("ALCISTA" if is_long else "BAJISTA"))
+    if score < MIN_READY_SCORE or not btc_ok:
+        return fail
+
+    # 2. Precio dentro del POI o recién mitigado en las últimas 4 velas de 5m (sin llegar tarde)
+    if not m5 or len(k5) < 6:
+        return fail
+    touched_recent = in_poi or any(
+        k["l"] <= poi["high"] * 1.0015 and k["h"] >= poi["low"] * 0.9985
+        for k in k5[-4:]
+    )
+    dist_ok = in_poi or (abs((p - entry) / p) * 100.0 <= 0.70)
+    valid_tp1 = (p < tp1) if is_long else (p > tp1)
+    span_tp1 = abs(tp1 - entry)
+    progress = ((p - entry) / span_tp1) if (is_long and span_tp1 > 0) else (((entry - p) / span_tp1) if (not is_long and span_tp1 > 0) else 0.0)
+    if not (touched_recent and dist_ok and valid_tp1 and progress <= 0.35):
+        return fail
+
+    # 3. Confirmación estructural en 5m (CHoCH/BOS reciente o sesgo 5m + vela cerrada con cuerpo a favor)
+    last_closed = k5[-2]
+    body_ok = (last_closed["c"] > last_closed["o"]) if is_long else (last_closed["c"] < last_closed["o"])
+    ev5 = m5["structure"]["last_event"]
+    dir_str = "ALCISTA" if is_long else "BAJISTA"
+    recent_break = bool(ev5 and ev5["dir"] == dir_str and ev5["break_idx"] >= len(k5) - 6)
+    bias5_ok = (dir_str in m5["bias"]) and body_ok
+    if not (recent_break or bias5_ok):
+        return fail
+
+    # 4. Order Flow (CVD) alineado en 15m y 5m (evita entrar contra flujo fuerte)
+    of15 = m15.get("order_flow")
+    of5 = m5.get("order_flow")
+    of15_ok = bool(of15 and (of15["net_delta_pct"] >= 0.0 if is_long else of15["net_delta_pct"] <= 0.0))
+    of5_ok = bool(of5 and (of5["net_delta_pct"] >= 2.0 if is_long else of5["net_delta_pct"] <= -2.0))
+    if not (of15_ok and of5_ok):
+        return fail
+
+    # 5. R:R real mínimo saludable desde el precio actual
+    if live_rr2 < 1.8:
+        return fail
+
+    tag = f"{ev5['type']} 5m" if recent_break else "5m alineado"
+    return {"ready": True, "sl_pct": sl_pct, "live_rr2": live_rr2, "tag": tag}
+
+
+def format_ready_alert_html(a):
+    emoji = "🟢" if a["side"] == "LONG" else "🔴"
+    return (
+        f"🚀 <b>ES HORA DE ENTRAR — {a['sym']} ({a['side']})</b> {emoji}\n\n"
+        f"• Entrada: <code>{fmt_price(a['price'])}</code>\n"
+        f"• SL: <code>{fmt_price(a['sl'])}</code> ({a['ready_sl_pct']:.2f}%)\n"
+        f"• TP1: <code>{fmt_price(a['tp1'])}</code>\n"
+        f"• TP2: <code>{fmt_price(a['tp2'])}</code> (R:R 1:{a['ready_rr2']:.1f})\n\n"
+        f"✅ Todo alineado (Score {a['score']}% · BTC + {a['ready_tag']} + CVD)"
+    )
 
 
 def format_alert_html(a):
@@ -752,12 +830,17 @@ def main():
             alerts.append(hit)
 
     for a in alerts:
-        msg = format_alert_html(a)
-        ai_note = ask_gemini_brief(msg)
-        if ai_note:
-            msg += f"\n\n🤖 <b>Filtro Gemini:</b> {ai_note}"
-        msg += "\n\n📲 Confirma vela con cuerpo (CHoCH 1m/5m) en SMC Analyzer."
-        send_telegram(msg)
+        if a.get("ready_to_enter"):
+            # Alerta limpia: una sola notificación directa cuando todo se alinea
+            send_telegram(format_ready_alert_html(a))
+        else:
+            # Alerta radar detallada: precio cerca del POI pero aún falta confirmación
+            msg = format_alert_html(a)
+            ai_note = ask_gemini_brief(msg)
+            if ai_note:
+                msg += f"\n\n🤖 <b>Filtro Gemini:</b> {ai_note}"
+            msg += "\n\n📲 Confirma vela con cuerpo (CHoCH 1m/5m) en SMC Analyzer."
+            send_telegram(msg)
 
     if IS_MANUAL and not alerts:
         send_telegram(
