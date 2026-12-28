@@ -1,5 +1,6 @@
 import os
 import math
+import html
 import requests
 
 # ==================== CONFIGURACIÓN (SECRETS DE GITHUB ACTIONS) ====================
@@ -543,7 +544,7 @@ def ask_gemini_brief(summary_text):
                 parts = r.json()["candidates"][0]["content"]["parts"]
                 txt = next((p["text"] for p in reversed(parts) if p.get("text") and not p.get("thought")), "")
                 if txt:
-                    return f"({model}) {txt.strip()}"
+                    return txt.replace("**", "").strip()
         except Exception:
             continue
     return ""
@@ -778,43 +779,52 @@ def check_ready_to_enter(sym, side, p, entry, poi, in_poi, sl, tp1, tp2, score, 
     return {"ready": True, "sl_pct": sl_pct, "live_rr2": live_rr2, "tag": tag}
 
 
+SEP = "────────────────────"
+
+
 def format_ready_alert_html(a):
-    emoji = "🟢" if a["side"] == "LONG" else "🔴"
+    arrow = "▲" if a["side"] == "LONG" else "▼"
     return (
-        f"🚀 <b>ES HORA DE ENTRAR — {a['sym']} ({a['side']})</b> {emoji}\n\n"
-        f"• Entrada: <code>{fmt_price(a['price'])}</code>\n"
-        f"• SL: <code>{fmt_price(a['sl'])}</code> ({a['ready_sl_pct']:.2f}%)\n"
-        f"• TP1: <code>{fmt_price(a['tp1'])}</code>\n"
-        f"• TP2: <code>{fmt_price(a['tp2'])}</code> (R:R 1:{a['ready_rr2']:.1f})\n\n"
-        f"✅ Todo alineado (Score {a['score']}% · BTC + {a['ready_tag']} + CVD)"
+        f"<b>EJECUCIÓN · {a['sym']} · {arrow} {a['side']}</b>\n"
+        f"{SEP}\n"
+        f"<b>Entrada:</b> <code>{fmt_price(a['price'])}</code>\n"
+        f"<b>SL:</b> <code>{fmt_price(a['sl'])}</code> (<code>{a['ready_sl_pct']:.2f}%</code>)\n"
+        f"<b>TP1:</b> <code>{fmt_price(a['tp1'])}</code>\n"
+        f"<b>TP2:</b> <code>{fmt_price(a['tp2'])}</code> (<code>R:R 1:{a['ready_rr2']:.1f}</code>)\n"
+        f"{SEP}\n"
+        f"<i>Confirmado · Score {a['score']}% · BTC + {a['ready_tag']} + CVD</i>"
     )
 
 
 def format_alert_html(a):
+    arrow = "▲" if a["side"] == "LONG" else "▼"
+    status_txt = "DENTRO DEL POI" if a["in_poi"] else f"A {a['dist_pct']:.2f}% del POI"
+
     vp = a["vp"]
     vp_line = (
-        f"POC <code>{fmt_price(vp['poc'])}</code> · VAL <code>{fmt_price(vp['val'])}</code> · VAH <code>{fmt_price(vp['vah'])}</code> ({vp['position']})"
+        f"POC <code>{fmt_price(vp['poc'])}</code> · VAH <code>{fmt_price(vp['vah'])}</code> · VAL <code>{fmt_price(vp['val'])}</code>"
         if vp else "N/A"
     )
     eqh_txt = f"EQH <code>{fmt_price(a['eqh']['price'])}</code> ({a['eqh']['touches']}x)" if a["eqh"] else "Sin EQH"
     eql_txt = f"EQL <code>{fmt_price(a['eql']['price'])}</code> ({a['eql']['touches']}x)" if a["eql"] else "Sin EQL"
-    of_txt = f"CVD {a['of']['net_delta_pct']:+.1f}% (Buy {a['of']['buy_pct']:.0f}%)" if a["of"] else "N/A"
-    status_txt = "🎯 DENTRO DEL POI" if a["in_poi"] else f"⏳ A {a['dist_pct']:.2f}% del POI"
-    emoji = "🟢" if a["side"] == "LONG" else "🔴"
+    of_txt = f"CVD <code>{a['of']['net_delta_pct']:+.1f}%</code> (Buy {a['of']['buy_pct']:.0f}%)" if a["of"] else "N/A"
+    sl_pct = abs(a["sl"] - a["entry"]) / a["entry"] * 100.0 if a["entry"] else 0.0
+    confs = " · ".join(r for r in a["reasons"] if r != "BTC a favor")
 
     return (
-        f"{emoji} <b>VIGÍA SMC PRO — {a['sym']} ({a['side']}) · Score {a['score']}%</b>\n"
-        f"• Estado: <b>{status_txt}</b> | Precio: <code>{fmt_price(a['price'])}</code> ({a['src']})\n"
-        f"• Confluencias: {', '.join(a['reasons'])} | BTC: {a['btc_dir']}\n\n"
-        f"📦 <b>Zona POI ({a['poi']['tag']}):</b>\n"
-        f"   <code>{fmt_price(a['poi']['low'])}</code> – <code>{fmt_price(a['poi']['high'])}</code>\n"
-        f"📊 <b>VPVR (15m):</b> {vp_line}\n"
-        f"💧 <b>Liquidez:</b> {eqh_txt} | {eql_txt}\n"
-        f"⚡ <b>Order Flow:</b> {of_txt} | RSI(14): {a['rsi15']:.1f}\n\n"
-        f"🎯 <b>Plan Referencial (R:R 1:{a['rr2']:.1f}):</b>\n"
-        f"• Entrada: <code>{fmt_price(a['entry'])}</code>\n"
-        f"• SL: <code>{fmt_price(a['sl'])}</code>\n"
-        f"• TP1: <code>{fmt_price(a['tp1'])}</code> | TP2: <code>{fmt_price(a['tp2'])}</code>"
+        f"<b>{a['sym']} · {arrow} {a['side']}</b>  <code>Score {a['score']}%</code>\n"
+        f"<code>{status_txt}</code> · Precio <code>{fmt_price(a['price'])}</code>\n"
+        f"{SEP}\n"
+        f"<b>POI</b> · {a['poi']['tag']}\n"
+        f"<code>{fmt_price(a['poi']['low'])}</code> – <code>{fmt_price(a['poi']['high'])}</code>\n\n"
+        f"<b>VPVR</b> · {vp_line}\n"
+        f"<b>LIQ</b> · {eqh_txt} · {eql_txt}\n"
+        f"<b>FLOW</b> · {of_txt} · RSI <code>{a['rsi15']:.1f}</code>\n"
+        f"<b>MACRO</b> · BTC {a['btc_dir']} · {confs}\n"
+        f"{SEP}\n"
+        f"<b>PLAN</b>  <code>R:R 1:{a['rr2']:.1f}</code>\n"
+        f"<b>Entrada:</b> <code>{fmt_price(a['entry'])}</code> · <b>SL:</b> <code>{fmt_price(a['sl'])}</code> (<code>{sl_pct:.2f}%</code>)\n"
+        f"<b>TP1:</b> <code>{fmt_price(a['tp1'])}</code> · <b>TP2:</b> <code>{fmt_price(a['tp2'])}</code>"
     )
 
 
@@ -831,22 +841,24 @@ def main():
 
     for a in alerts:
         if a.get("ready_to_enter"):
-            # Alerta limpia: una sola notificación directa cuando todo se alinea
+            # Alerta limpia de ejecución directa
             send_telegram(format_ready_alert_html(a))
         else:
-            # Alerta radar detallada: precio cerca del POI pero aún falta confirmación
+            # Alerta radar institucional detallada
             msg = format_alert_html(a)
             ai_note = ask_gemini_brief(msg)
             if ai_note:
-                msg += f"\n\n🤖 <b>Filtro Gemini:</b> {ai_note}"
-            msg += "\n\n📲 Confirma vela con cuerpo (CHoCH 1m/5m) en SMC Analyzer."
+                msg += f"\n\n<blockquote><b>Filtro IA:</b> {html.escape(ai_note)}</blockquote>"
+            msg += "\n\n<i>Confirmar CHoCH con cuerpo (1m/5m) en SMC Analyzer.</i>"
             send_telegram(msg)
 
     if IS_MANUAL and not alerts:
         send_telegram(
-            f"✅ <b>Vigía SMC Pro OK</b>\n"
-            f"Escaneadas {len(WATCHLIST)} monedas (BTC Macro: <b>{btc_dir}</b> · Fuente: {', '.join(sources_used)}).\n"
-            f"Ninguna superó Score ≥ {MIN_SNIPER_SCORE}% cerca de un OB/VPVR en este momento."
+            f"<b>SMC VIGÍA · ESCANEO OK</b>\n"
+            f"{SEP}\n"
+            f"<b>Pares:</b> {len(WATCHLIST)} · <b>BTC Macro:</b> {btc_dir}\n"
+            f"<b>Fuente:</b> {', '.join(sorted(sources_used))}\n"
+            f"<i>Sin setups con Score ≥ {MIN_SNIPER_SCORE}% cerca de POI.</i>"
         )
 
 
