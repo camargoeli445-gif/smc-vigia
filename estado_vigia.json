@@ -1,6 +1,6 @@
 {
-  "updated_at": "29/12 11:20 VET",
-  "btc_dir": "NEUTRAL",
+  "updated_at": "29/12 12:20 VET",
+  "btc_dir": "BAJISTA",
   "watchlist": [
     "BTCUSDT",
     "ETHUSDT",
@@ -12,5 +12,38 @@
   "sources": [
     "SPOT-FALLBACK"
   ],
-  "alerts": []
+  "alerts": [
+    {
+      "sym": "RENDERUSDT",
+      "side": "SHORT",
+      "score": 91,
+      "price": 0.992,
+      "entry": 0.995,
+      "sl": 1.0206809999999997,
+      "tp1": 0.9577625500000004,
+      "tp2": 0.9333656000000007,
+      "rr2": 2.4,
+      "in_poi": false,
+      "dist_pct": 0.3,
+      "poi_tag": "OB Bajista 15m mitigado + Refinado 5m",
+      "ready_to_enter": false,
+      "ready_tag": ""
+    },
+    {
+      "sym": "SOLUSDT",
+      "side": "SHORT",
+      "score": 92,
+      "price": 59.5,
+      "entry": 59.87,
+      "sl": 60.54213,
+      "tp1": 58.92901799999999,
+      "tp2": 58.25688799999999,
+      "rr2": 2.4,
+      "in_poi": false,
+      "dist_pct": 0.62,
+      "poi_tag": "OB Bajista 15m mitigado + Refinado 5m",
+      "ready_to_enter": false,
+      "ready_tag": ""
+    }
+  ]
 }
