@@ -1,5 +1,5 @@
 {
-  "updated_at": "29/12 16:47 VET",
+  "updated_at": "29/12 17:37 VET",
   "btc_dir": "BAJISTA",
   "watchlist": [
     "BTCUSDT",
@@ -16,15 +16,15 @@
     {
       "sym": "ETHUSDT",
       "side": "SHORT",
-      "score": 93,
-      "price": 1535.03,
+      "score": 87,
+      "price": 1535.91,
       "entry": 1548.3200000000002,
-      "sl": 1567.01463,
-      "tp1": 1522.1475180000004,
-      "tp2": 1503.4528880000007,
+      "sl": 1566.72933,
+      "tp1": 1522.5469380000006,
+      "tp2": 1504.137608000001,
       "rr2": 2.4,
       "in_poi": false,
-      "dist_pct": 0.87,
+      "dist_pct": 0.81,
       "poi_tag": "OB Bajista 15m sin mitigar + Refinado 5m",
       "ready_to_enter": false,
       "ready_tag": ""
@@ -32,16 +32,16 @@
     {
       "sym": "SOLUSDT",
       "side": "SHORT",
-      "score": 95,
+      "score": 93,
       "price": 59.01,
-      "entry": 59.769999999999996,
-      "sl": 60.09315,
-      "tp1": 59.31758999999999,
+      "entry": 59.665,
+      "sl": 60.08235,
+      "tp1": 59.08071,
       "tp2": 58.71,
-      "rr2": 3.28,
+      "rr2": 2.29,
       "in_poi": false,
-      "dist_pct": 1.29,
-      "poi_tag": "OB Bajista 15m sin mitigar + Refinado 5m",
+      "dist_pct": 1.11,
+      "poi_tag": "OB Bajista 15m sin mitigar",
       "ready_to_enter": false,
       "ready_tag": ""
     }
