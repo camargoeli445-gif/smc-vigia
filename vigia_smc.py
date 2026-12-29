@@ -1,6 +1,8 @@
 import os
 import math
 import html
+import json
+from datetime import datetime, timezone, timedelta
 import requests
 
 # ==================== CONFIGURACIÓN (SECRETS DE GITHUB ACTIONS) ====================
@@ -860,6 +862,41 @@ def main():
             f"<b>Fuente:</b> {', '.join(sorted(sources_used))}\n"
             f"<i>Sin setups con Score ≥ {MIN_SNIPER_SCORE}% cerca de POI.</i>"
         )
+
+    save_estado_vigia(btc_dir, alerts, sources_used)
+
+
+def save_estado_vigia(btc_dir, alerts, sources_used):
+    """Guarda el estado y alertas activas en estado_vigia.json para la campanita de SMC Analyzer."""
+    vet = timezone(timedelta(hours=-4))
+    now_str = datetime.now(vet).strftime("%d/%m %H:%M VET")
+    payload = {
+        "updated_at": now_str,
+        "btc_dir": btc_dir,
+        "watchlist": WATCHLIST,
+        "sources": sorted(sources_used),
+        "alerts": [
+            {
+                "sym": a["sym"],
+                "side": a["side"],
+                "score": a["score"],
+                "price": a["price"],
+                "entry": a["entry"],
+                "sl": a["sl"],
+                "tp1": a["tp1"],
+                "tp2": a["tp2"],
+                "rr2": round(a["rr2"], 2),
+                "in_poi": bool(a["in_poi"]),
+                "dist_pct": round(a["dist_pct"], 2),
+                "poi_tag": a["poi"]["tag"] if a.get("poi") else "",
+                "ready_to_enter": bool(a.get("ready_to_enter")),
+                "ready_tag": a.get("ready_tag", ""),
+            }
+            for a in alerts
+        ],
+    }
+    with open("estado_vigia.json", "w", encoding="utf-8") as f:
+        json.dump(payload, f, ensure_ascii=False, indent=2)
 
 
 if __name__ == "__main__":
