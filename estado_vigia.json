@@ -1,5 +1,5 @@
 {
-  "updated_at": "28/12 22:03 VET",
+  "updated_at": "29/12 00:10 VET",
   "btc_dir": "NEUTRAL",
   "watchlist": [
     "BTCUSDT",
@@ -12,22 +12,5 @@
   "sources": [
     "SPOT-FALLBACK"
   ],
-  "alerts": [
-    {
-      "sym": "THETAUSDT",
-      "side": "SHORT",
-      "score": 73,
-      "price": 0.1046,
-      "entry": 0.1052,
-      "sl": 0.10595700000000001,
-      "tp1": 0.10414019999999999,
-      "tp2": 0.10386666666666666,
-      "rr2": 1.76,
-      "in_poi": false,
-      "dist_pct": 0.57,
-      "poi_tag": "OB Bajista 15m mitigado + Refinado 5m",
-      "ready_to_enter": false,
-      "ready_tag": ""
-    }
-  ]
+  "alerts": []
 }
