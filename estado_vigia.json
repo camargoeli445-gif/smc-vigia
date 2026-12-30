@@ -1,5 +1,5 @@
 {
-  "updated_at": "30/12 13:19 VET",
+  "updated_at": "30/12 14:09 VET",
   "btc_dir": "NEUTRAL",
   "watchlist": [
     "BTCUSDT",
@@ -12,5 +12,22 @@
   "sources": [
     "SPOT-FALLBACK"
   ],
-  "alerts": []
+  "alerts": [
+    {
+      "sym": "XRPUSDT",
+      "side": "SHORT",
+      "score": 85,
+      "price": 0.7439,
+      "entry": 0.75545,
+      "sl": 0.761509,
+      "tp1": 0.7466644499999999,
+      "tp2": 0.74475,
+      "rr2": 1.77,
+      "in_poi": false,
+      "dist_pct": 1.55,
+      "poi_tag": "OB Bajista 15m mitigado + Refinado 5m",
+      "ready_to_enter": false,
+      "ready_tag": ""
+    }
+  ]
 }
