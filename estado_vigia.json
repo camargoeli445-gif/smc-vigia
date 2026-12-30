@@ -1,6 +1,6 @@
 {
-  "updated_at": "30/12 01:51 VET",
-  "btc_dir": "BAJISTA",
+  "updated_at": "30/12 02:56 VET",
+  "btc_dir": "NEUTRAL",
   "watchlist": [
     "BTCUSDT",
     "ETHUSDT",
@@ -12,86 +12,5 @@
   "sources": [
     "SPOT-FALLBACK"
   ],
-  "alerts": [
-    {
-      "sym": "BTCUSDT",
-      "side": "SHORT",
-      "score": 78,
-      "price": 48613.97,
-      "entry": 49016.81,
-      "sl": 49398.479999999996,
-      "tp1": 48077.615000000005,
-      "tp2": 47962.845,
-      "rr2": 2.76,
-      "in_poi": false,
-      "dist_pct": 0.83,
-      "poi_tag": "OB Bajista 15m sin mitigar",
-      "ready_to_enter": false,
-      "ready_tag": ""
-    },
-    {
-      "sym": "ETHUSDT",
-      "side": "SHORT",
-      "score": 80,
-      "price": 1571.18,
-      "entry": 1580.09,
-      "sl": 1590.0204666666666,
-      "tp1": 1547.705,
-      "tp2": 1535.38,
-      "rr2": 4.5,
-      "in_poi": false,
-      "dist_pct": 0.57,
-      "poi_tag": "OB Bajista 15m sin mitigar + Refinado 5m",
-      "ready_to_enter": false,
-      "ready_tag": ""
-    },
-    {
-      "sym": "RENDERUSDT",
-      "side": "SHORT",
-      "score": 83,
-      "price": 0.994,
-      "entry": 0.9964999999999999,
-      "sl": 1.00052,
-      "tp1": 0.9844999999999999,
-      "tp2": 0.972,
-      "rr2": 6.09,
-      "in_poi": false,
-      "dist_pct": 0.25,
-      "poi_tag": "OB Bajista 15m mitigado",
-      "ready_to_enter": false,
-      "ready_tag": ""
-    },
-    {
-      "sym": "SOLUSDT",
-      "side": "SHORT",
-      "score": 75,
-      "price": 60.1,
-      "entry": 59.54094,
-      "sl": 60.31146666666667,
-      "tp1": 58.46220266666666,
-      "tp2": 57.691675999999994,
-      "rr2": 2.4,
-      "in_poi": false,
-      "dist_pct": 0.93,
-      "poi_tag": "OTE Premium",
-      "ready_to_enter": false,
-      "ready_tag": ""
-    },
-    {
-      "sym": "XRPUSDT",
-      "side": "SHORT",
-      "score": 75,
-      "price": 0.7567,
-      "entry": 0.7511074,
-      "sl": 0.759442,
-      "tp1": 0.73943896,
-      "tp2": 0.73110436,
-      "rr2": 2.4,
-      "in_poi": false,
-      "dist_pct": 0.74,
-      "poi_tag": "OTE Premium",
-      "ready_to_enter": false,
-      "ready_tag": ""
-    }
-  ]
+  "alerts": []
 }
