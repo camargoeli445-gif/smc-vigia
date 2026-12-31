@@ -1,5 +1,5 @@
 {
-  "updated_at": "31/12 06:47 VET",
+  "updated_at": "31/12 07:41 VET",
   "btc_dir": "ALCISTA",
   "watchlist": [
     "BTCUSDT",
@@ -16,15 +16,15 @@
     {
       "sym": "XRPUSDT",
       "side": "LONG",
-      "score": 87,
-      "price": 0.7576,
+      "score": 93,
+      "price": 0.7598,
       "entry": 0.7481,
-      "sl": 0.745091,
-      "tp1": 0.7671,
-      "tp2": 0.7775,
-      "rr2": 9.77,
+      "sl": 0.745007,
+      "tp1": 0.7633,
+      "tp2": 0.7721,
+      "rr2": 7.76,
       "in_poi": false,
-      "dist_pct": 1.25,
+      "dist_pct": 1.54,
       "poi_tag": "OB Alcista 15m sin mitigar",
       "ready_to_enter": false,
       "ready_tag": ""
