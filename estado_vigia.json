@@ -1,5 +1,5 @@
 {
-  "updated_at": "31/12 03:56 VET",
+  "updated_at": "31/12 04:51 VET",
   "btc_dir": "ALCISTA",
   "watchlist": [
     "BTCUSDT",
@@ -14,17 +14,33 @@
   ],
   "alerts": [
     {
+      "sym": "RENDERUSDT",
+      "side": "LONG",
+      "score": 92,
+      "price": 1.029,
+      "entry": 1.0215,
+      "sl": 1.0090299999999999,
+      "tp1": 1.0389580000000003,
+      "tp2": 1.0514280000000005,
+      "rr2": 2.4,
+      "in_poi": false,
+      "dist_pct": 0.73,
+      "poi_tag": "OB Alcista 15m sin mitigar",
+      "ready_to_enter": false,
+      "ready_tag": ""
+    },
+    {
       "sym": "XRPUSDT",
       "side": "LONG",
-      "score": 77,
-      "price": 0.7672,
+      "score": 81,
+      "price": 0.7648,
       "entry": 0.7563,
-      "sl": 0.7546170000000001,
+      "sl": 0.754563,
       "tp1": 0.7696000000000001,
       "tp2": 0.7775,
-      "rr2": 12.6,
+      "rr2": 12.2,
       "in_poi": false,
-      "dist_pct": 1.42,
+      "dist_pct": 1.11,
       "poi_tag": "OB Alcista 15m sin mitigar + Refinado 5m",
       "ready_to_enter": false,
       "ready_tag": ""
