@@ -1,5 +1,5 @@
 {
-  "updated_at": "31/12 15:54 VET",
+  "updated_at": "31/12 16:34 VET",
   "btc_dir": "NEUTRAL",
   "watchlist": [
     "BTCUSDT",
@@ -17,12 +17,12 @@
       "sym": "RENDERUSDT",
       "side": "LONG",
       "score": 79,
-      "price": 0.984,
+      "price": 0.98,
       "entry": 0.982,
-      "sl": 0.9756369999999999,
+      "sl": 0.9757869999999998,
       "tp1": 1.009,
-      "tp2": 1.0112285714285714,
-      "rr2": 4.59,
+      "tp2": 1.0110857142857141,
+      "rr2": 4.68,
       "in_poi": true,
       "dist_pct": 0.2,
       "poi_tag": "OB Alcista 15m mitigado",
