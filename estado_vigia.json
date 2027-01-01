@@ -1,5 +1,5 @@
 {
-  "updated_at": "01/01 16:55 VET",
+  "updated_at": "01/01 17:31 VET",
   "btc_dir": "BAJISTA",
   "watchlist": [
     "BTCUSDT",
@@ -12,5 +12,22 @@
   "sources": [
     "SPOT-FALLBACK"
   ],
-  "alerts": []
+  "alerts": [
+    {
+      "sym": "ETHUSDT",
+      "side": "SHORT",
+      "score": 96,
+      "price": 1570.19,
+      "entry": 1589.595,
+      "sl": 1630.9508999999998,
+      "tp1": 1529.6289450000004,
+      "tp2": 1490.3408400000005,
+      "rr2": 2.4,
+      "in_poi": false,
+      "dist_pct": 1.24,
+      "poi_tag": "Breaker Bajista 15m",
+      "ready_to_enter": false,
+      "ready_tag": ""
+    }
+  ]
 }
