@@ -1,5 +1,5 @@
 {
-  "updated_at": "31/12 21:24 VET",
+  "updated_at": "31/12 22:26 VET",
   "btc_dir": "NEUTRAL",
   "watchlist": [
     "BTCUSDT",
@@ -14,18 +14,18 @@
   ],
   "alerts": [
     {
-      "sym": "RENDERUSDT",
-      "side": "LONG",
-      "score": 79,
-      "price": 0.981,
-      "entry": 0.982,
-      "sl": 0.9759069999999999,
-      "tp1": 1.009,
-      "tp2": 1.041,
-      "rr2": 9.68,
-      "in_poi": true,
-      "dist_pct": 0.1,
-      "poi_tag": "OB Alcista 15m mitigado",
+      "sym": "THETAUSDT",
+      "side": "SHORT",
+      "score": 71,
+      "price": 0.0969,
+      "entry": 0.09805,
+      "sl": 0.098622,
+      "tp1": 0.0934,
+      "tp2": 0.0909,
+      "rr2": 12.5,
+      "in_poi": false,
+      "dist_pct": 1.19,
+      "poi_tag": "OB Bajista 15m sin mitigar",
       "ready_to_enter": false,
       "ready_tag": ""
     }
